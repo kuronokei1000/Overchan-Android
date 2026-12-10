@@ -120,6 +120,9 @@ public class FourchanJsonMapper {
                     attachment.type = AttachmentModel.TYPE_IMAGE_GIF;
                     break;
                 case ".webm":
+                case ".mp4":
+                case ".m4v":
+                case ".mov":
                     attachment.type = AttachmentModel.TYPE_VIDEO;
                     break;
                 default:

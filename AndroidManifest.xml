@@ -18,21 +18,17 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
-    package="nya.miku.wishmaster"
     android:installLocation="auto"
     tools:ignore="UnusedAttribute"
     android:versionCode="55"
     android:versionName="1.5.1">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     
-    <uses-sdk
-        android:minSdkVersion="4"
-        android:targetSdkVersion="23" />
 
     <application
         android:name="nya.miku.wishmaster.common.MainApplication"
@@ -44,7 +40,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
         <activity
             android:name="nya.miku.wishmaster.ui.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
-            android:launchMode="singleTask" >
+            android:launchMode="singleTask"
+            android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -242,7 +239,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
         <activity android:name="nya.miku.wishmaster.ui.settings.CertificatesActivity" />
         <activity android:name="nya.miku.wishmaster.ui.settings.CustomThemeListActivity" />
         
-        <activity android:name="nya.miku.wishmaster.ui.ShareActivity" >
+        <activity android:name="nya.miku.wishmaster.ui.ShareActivity"
+            android:exported="true" >
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

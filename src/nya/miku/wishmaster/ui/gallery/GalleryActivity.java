@@ -53,6 +53,11 @@ import nya.miku.wishmaster.ui.presentation.BoardFragment;
 import nya.miku.wishmaster.ui.settings.ApplicationSettings;
 import nya.miku.wishmaster.ui.tabs.UrlHandler;
 import nya.miku.wishmaster.ui.theme.ThemeUtils;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.ui.PlayerView;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -98,7 +103,6 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.VideoView;
 
 public class GalleryActivity extends Activity implements View.OnClickListener {
     private static final String TAG = "GalleryActivity";
@@ -816,9 +820,14 @@ public class GalleryActivity extends Activity implements View.OnClickListener {
                     ((FixedSubsamplingScaleImageView) v).recycle();
                 } else if (v != null && v.getId() == R.id.gallery_video_container) {
                     try {
-                        ((VideoView) v.findViewById(R.id.gallery_video_view)).stopPlayback();
+                        View pv = v.findViewById(R.id.gallery_video_view);
+                        if (pv instanceof PlayerView) {
+                            Player player = ((PlayerView) pv).getPlayer();
+                            if (player != null) player.release();
+                            ((PlayerView) pv).setPlayer(null);
+                        }
                     } catch (Exception e) {
-                        Logger.e(TAG, "cannot release videoview", e);
+                        Logger.e(TAG, "cannot release video player", e);
                     }
                 } else if (v != null) {
                     Object gifTag = v.getTag();
@@ -936,52 +945,52 @@ public class GalleryActivity extends Activity implements View.OnClickListener {
                             recycleTag(tag, false);
                             tag.thumbnailView.setVisibility(View.GONE);
                             View videoContainer = inflater.inflate(R.layout.gallery_videoplayer, tag.layout);
-                            final VideoView videoView = (VideoView)videoContainer.findViewById(R.id.gallery_video_view);
+                            final PlayerView playerView = (PlayerView)videoContainer.findViewById(R.id.gallery_video_view);
                             final TextView durationView = (TextView)videoContainer.findViewById(R.id.gallery_video_duration);
-                            
-                            videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+
+                            final ExoPlayer player = new ExoPlayer.Builder(GalleryActivity.this).build();
+                            tag.videoPlayer = player;
+                            playerView.setPlayer(player);
+                            player.setRepeatMode(Player.REPEAT_MODE_ONE);
+
+                            player.addListener(new Player.Listener() {
                                 @Override
-                                public void onPrepared(final MediaPlayer mp) {
-                                    mp.setLooping(true);
-                                    
-                                    durationView.setText("00:00 / " + formatMediaPlayerTime(mp.getDuration()));
-                                    
-                                    tag.timer = new Timer();
-                                    tag.timer.schedule(new TimerTask() {
-                                        @Override
-                                        public void run() {
-                                            runOnUiThread(new Runnable() {
-                                                @Override
-                                                public void run() {
-                                                    try {
-                                                        durationView.setText(formatMediaPlayerTime(mp.getCurrentPosition()) + " / " +
-                                                                formatMediaPlayerTime(mp.getDuration()));
-                                                    } catch (Exception e) {
-                                                        Logger.e(TAG, e);
-                                                        tag.timer.cancel();
+                                public void onPlaybackStateChanged(int state) {
+                                    if (state == Player.STATE_READY) {
+                                        durationView.setText("00:00 / " + formatMediaPlayerTime((int) player.getDuration()));
+                                        if (tag.timer != null) tag.timer.cancel();
+                                        tag.timer = new Timer();
+                                        tag.timer.schedule(new TimerTask() {
+                                            @Override
+                                            public void run() {
+                                                runOnUiThread(new Runnable() {
+                                                    @Override
+                                                    public void run() {
+                                                        try {
+                                                            durationView.setText(formatMediaPlayerTime((int) player.getCurrentPosition()) + " / " +
+                                                                    formatMediaPlayerTime((int) player.getDuration()));
+                                                        } catch (Exception e) {
+                                                            Logger.e(TAG, e);
+                                                            if (tag.timer != null) tag.timer.cancel();
+                                                        }
                                                     }
-                                                }
-                                            });
-                                        }
-                                    }, 1000, 1000);
-                                    
-                                    videoView.start();
+                                                });
+                                            }
+                                        }, 1000, 1000);
+                                    }
                                 }
-                            });
-                            videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+
                                 @Override
-                                public boolean onError(MediaPlayer mp, int what, int extra) {
-                                    Logger.e(TAG, "(Video) Error code: " + what);
+                                public void onPlayerError(PlaybackException error) {
+                                    Logger.e(TAG, "(Video) " + error.getErrorCodeName());
                                     if (tag.timer != null) tag.timer.cancel();
                                     showError(tag, getString(R.string.gallery_error_play));
-                                    return true;
                                 }
                             });
-                            
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR) {
-                                CompatibilityImpl.setVideoViewZOrderOnTop(videoView);
-                            }
-                            videoView.setVideoPath(file.getAbsolutePath());
+
+                            player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));
+                            player.prepare();
+                            player.setPlayWhenReady(true);
                         }
                     }
                     
@@ -1286,6 +1295,7 @@ public class GalleryActivity extends Activity implements View.OnClickListener {
         public CancellableTask downloadingTask;
         public Timer timer;
         public MediaPlayer audioPlayer;
+        public ExoPlayer videoPlayer;
         public AttachmentModel attachmentModel;
         public String attachmentHash;
         public File file;

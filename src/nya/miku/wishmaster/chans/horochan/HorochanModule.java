@@ -233,7 +233,8 @@ public class HorochanModule extends CloudflareChanModule {
                 if (ext.equalsIgnoreCase("gif")) {
                     model.attachments[i].type = AttachmentModel.TYPE_IMAGE_GIF;
                 }
-                else if (ext.equalsIgnoreCase("webm")) {
+                else if (ext.equalsIgnoreCase("webm") || ext.equalsIgnoreCase("mp4") ||
+                        ext.equalsIgnoreCase("m4v") || ext.equalsIgnoreCase("mov")) {
                     model.attachments[i].type = AttachmentModel.TYPE_VIDEO;
                 }
                 else {

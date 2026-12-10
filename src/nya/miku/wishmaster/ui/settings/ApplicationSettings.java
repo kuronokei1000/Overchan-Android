@@ -20,6 +20,7 @@ package nya.miku.wishmaster.ui.settings;
 
 import java.io.File;
 
+import nya.miku.wishmaster.BuildConfig;
 import nya.miku.wishmaster.R;
 import nya.miku.wishmaster.ui.CompatibilityImpl;
 import nya.miku.wishmaster.ui.FavoritesFragment;
@@ -45,6 +46,10 @@ public class ApplicationSettings {
     }
     
     public File getDefaultDownloadDir() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return new File(Environment.getExternalStorageDirectory(),
+                    "Android/data/" + BuildConfig.APPLICATION_ID + "/files/Download");
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.FROYO) {
             return CompatibilityImpl.getDefaultDownloadDir();
         }

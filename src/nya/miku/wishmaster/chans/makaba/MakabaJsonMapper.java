@@ -212,7 +212,8 @@ public class MakabaJsonMapper {
             model.type = AttachmentModel.TYPE_IMAGE_STATIC;
             String pathLower = model.path.toLowerCase(Locale.US);
             if (pathLower.endsWith(".gif")) model.type = AttachmentModel.TYPE_IMAGE_GIF;
-            else if (pathLower.endsWith(".webm")) model.type = AttachmentModel.TYPE_VIDEO;
+            else if (pathLower.endsWith(".webm") || pathLower.endsWith(".mp4") ||
+                    pathLower.endsWith(".m4v") || pathLower.endsWith(".mov")) model.type = AttachmentModel.TYPE_VIDEO;
         } catch (Exception e) {
             if (source.has("path")) {
                 model.type = AttachmentModel.TYPE_OTHER_FILE;
