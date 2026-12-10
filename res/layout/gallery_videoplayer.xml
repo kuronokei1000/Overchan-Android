@@ -24,18 +24,81 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
     android:orientation="vertical"
     android:id="@+id/gallery_video_container" >
     
-    <VideoView  
-        android:id="@+id/gallery_video_view"
+    <FrameLayout
+        android:id="@+id/gallery_video_frame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_gravity="center_horizontal" />
-    
-    <TextView
-        android:id="@+id/gallery_video_duration"
+        android:layout_weight="1" >
+
+        <VideoView
+            android:id="@+id/gallery_video_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center" />
+
+        <ImageView
+            android:id="@+id/gallery_video_play_icon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            android:src="@android:drawable/ic_media_play"
+            android:visibility="gone"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/gallery_video_seek_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="#99000000"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <RelativeLayout
+        android:id="@+id/gallery_video_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@android:color/white"
-        android:gravity="center" />
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp" >
+
+        <Button
+            android:id="@+id/gallery_video_play_pause"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true"
+            android:background="@android:color/transparent"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:textSize="14sp"
+            android:text="&#9654;" />
+
+        <SeekBar
+            android:id="@+id/gallery_video_seekbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_toRightOf="@+id/gallery_video_play_pause"
+            android:layout_toLeftOf="@+id/gallery_video_duration"
+            android:layout_centerVertical="true" />
+
+        <TextView
+            android:id="@+id/gallery_video_duration"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentRight="true"
+            android:layout_centerVertical="true"
+            android:textColor="@android:color/white"
+            android:textSize="12sp" />
+
+    </RelativeLayout>
     
 </LinearLayout>

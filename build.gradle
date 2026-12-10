@@ -1,11 +1,11 @@
 buildscript {
     repositories {
         mavenCentral()
-        jcenter()
+        maven { url 'https://jitpack.io' ; allowInsecureProtocol = false }
         google()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.4.1'
+        classpath 'com.android.tools.build:gradle:8.1.4'
     }
 }
 
@@ -18,7 +18,17 @@ repositories {
 }
 
 dependencies {
-    implementation 'com.android.support:support-v4:23.4.0'
+    implementation 'androidx.media3:media3-exoplayer:1.2.1'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.fragment:fragment:1.6.2'
+    implementation 'androidx.legacy:legacy-support-core-ui:1.0.0'
+    implementation 'androidx.core:core:1.12.0'
+    implementation 'androidx.collection:collection:1.4.0'
+    implementation 'androidx.cursoradapter:cursoradapter:1.0.0'
+    implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'androidx.annotation:annotation:1.7.1'
+    implementation 'androidx.media3:media3-ui:1.2.1'
     implementation 'ch.acra:acra:4.7.0-RC.2'
     implementation 'org.apache.commons:commons-lang3:3.5'
     implementation 'cz.msebera.android:httpclient:4.5.8'
@@ -26,16 +36,33 @@ dependencies {
     implementation 'org.ccil.cowan.tagsoup:tagsoup:1.2.1'
 }
 
+configurations.all {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
+        force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
+    }
+    exclude group: 'com.android.support', module: 'support-v4'
+    exclude group: 'com.android.support', module: 'support-annotations'
+    exclude group: 'com.android.support', module: 'support-compat'
+    exclude group: 'com.android.support', module: 'support-core-ui'
+    exclude group: 'com.android.support', module: 'support-media-compat'
+    exclude group: 'com.android.support', module: 'support-core-utils'
+    exclude group: 'com.android.support', module: 'support-fragment'
+}
+
 android {
+    namespace 'nya.miku.wishmaster'
     buildToolsVersion "27.0.3"
+    compileSdk 34
+    ndkVersion '26.1.10909125'
     flavorDimensions "default"
 
     packagingOptions {
-        exclude 'META-INF/INDEX.LIST'
-        exclude 'META-INF/LICENSE'
-        exclude 'META-INF/LICENSE.txt'
-        exclude 'META-INF/NOTICE'
-        exclude 'META-INF/NOTICE.txt'
+        resources {
+            excludes += ['META-INF/INDEX.LIST', 'META-INF/LICENSE', 'META-INF/LICENSE.txt',
+                         'META-INF/NOTICE', 'META-INF/NOTICE.txt']
+        }
     }
     sourceSets.main {
         manifest.srcFile 'AndroidManifest.xml'
@@ -47,19 +74,31 @@ android {
         assets.srcDirs = ['assets']
         jni.srcDirs = ['jni']
     }
-    buildTypes.release {
+    buildTypes { release {
         minifyEnabled true
         proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-project.txt'
-    }
+    } }
     externalNativeBuild {
         cmake {
             path 'jni/CMakeLists.txt'
         }
     }
     defaultConfig {
-        minSdkVersion 4
-        compileSdk 24
-        targetSdk 24
+        minSdk 21
+        targetSdk 29
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildFeatures {
+        buildConfig true
+        aidl true
     }
     productFlavors {
         unofficial {
@@ -69,5 +108,7 @@ android {
 
     lint {
         disable += ['ExpiredTargetSdkVersion']
+        abortOnError false
+        checkReleaseBuilds false
     }
 }

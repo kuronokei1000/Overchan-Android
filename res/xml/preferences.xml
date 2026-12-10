@@ -167,6 +167,11 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
                 android:key="@string/pref_key_gallery_videoplayer"
                 android:title="@string/pref_gallery_videoplayer_title"
                 android:summary="@string/pref_gallery_videoplayer_summary" />
+    <CheckBoxPreference
+        android:key="@string/pref_key_gallery_player_controls"
+        android:title="@string/pref_gallery_player_controls_title"
+        android:summary="@string/pref_gallery_player_controls_summary"
+        android:defaultValue="true" />
             
             <CheckBoxPreference
                 android:defaultValue="false"

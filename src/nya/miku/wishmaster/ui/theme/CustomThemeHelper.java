@@ -28,8 +28,7 @@ import android.graphics.PorterDuff;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.support.v4.view.LayoutInflaterCompat;
-import android.support.v4.view.LayoutInflaterFactory;
+import android.view.LayoutInflater;
 import android.util.AttributeSet;
 import android.util.SparseIntArray;
 import android.util.TypedValue;
@@ -46,7 +45,7 @@ import nya.miku.wishmaster.common.Logger;
 import nya.miku.wishmaster.ui.AppearanceUtils;
 import nya.miku.wishmaster.ui.CompatibilityImpl;
 
-public class CustomThemeHelper implements LayoutInflaterFactory {
+public class CustomThemeHelper implements LayoutInflater.Factory {
     private static final String TAG = "CustomThemeHelper";
     private static final String[] CLASS_PREFIX_LIST = new String[] { "android.widget.", "android.webkit.", "android.app.", "android.view." };
     private static final Class<?>[] CONSTRUCTOR_SIGNATURE = new Class[] { Context.class, AttributeSet.class };
@@ -110,7 +109,7 @@ public class CustomThemeHelper implements LayoutInflaterFactory {
     }
     
     @Override
-    public View onCreateView(View parent, String name, Context context, AttributeSet attrs) {
+    public View onCreateView(String name, Context context, AttributeSet attrs) {
         int mappingCount = 0;
         if (attrs != null) {
             for (int i=0, size=attrs.getAttributeCount(); i<size; ++i) {
@@ -199,7 +198,16 @@ public class CustomThemeHelper implements LayoutInflaterFactory {
         }
         
         CustomThemeHelper instance = new CustomThemeHelper(context, customAttrs, textColorPrimaryOriginal, textColorPrimaryOverridden);
-        LayoutInflaterCompat.setFactory(instance.inflater, instance);
+        instance.inflater.setFactory2(new android.view.LayoutInflater.Factory2() {
+            @Override
+            public View onCreateView(View parent, String name, Context context, AttributeSet attrs) {
+                return instance.onCreateView(name, context, attrs);
+            }
+            @Override
+            public View onCreateView(String name, Context context, AttributeSet attrs) {
+                return instance.onCreateView(name, context, attrs);
+            }
+        });
         currentAttrs = customAttrs;
     }
     

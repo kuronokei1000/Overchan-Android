@@ -63,6 +63,7 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.graphics.Bitmap;
@@ -78,9 +79,9 @@ import android.os.IBinder;
 import android.os.Message;
 import android.os.RemoteException;
 import android.preference.PreferenceManager;
-import android.support.v4.view.MotionEventCompat;
-import android.support.v4.view.PagerAdapter;
-import android.support.v4.view.ViewPager;
+import androidx.core.view.MotionEventCompat;
+import androidx.viewpager.widget.PagerAdapter;
+import androidx.viewpager.widget.ViewPager;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.BackgroundColorSpan;
@@ -102,9 +103,11 @@ import android.webkit.WebResourceError;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
@@ -1029,6 +1032,120 @@ public class GalleryActivity extends Activity implements View.OnClickListener, V
                 View videoContainer = inflater.inflate(R.layout.gallery_videoplayer, tag.layout);
                 final VideoView videoView = (VideoView)videoContainer.findViewById(R.id.gallery_video_view);
                 final TextView durationView = (TextView)videoContainer.findViewById(R.id.gallery_video_duration);
+                final SeekBar seekBar = (SeekBar)videoContainer.findViewById(R.id.gallery_video_seekbar);
+                final Button playPauseButton = (Button)videoContainer.findViewById(R.id.gallery_video_play_pause);
+                final ImageView playIcon = (ImageView)videoContainer.findViewById(R.id.gallery_video_play_icon);
+                final TextView seekHintView = (TextView)videoContainer.findViewById(R.id.gallery_video_seek_hint);
+                final SeekBar.OnSeekBarChangeListener[] seekListenerRef = new SeekBar.OnSeekBarChangeListener[1];
+
+                seekBar.setFocusable(false);
+                seekBar.setMax(1000);
+
+                playPauseButton.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        try {
+                            if (videoView.isPlaying()) {
+                                videoView.pause();
+                            } else {
+                                videoView.start();
+                            }
+                            updateVideoPlayPause(playPauseButton, playIcon, videoView);
+                        } catch (Exception e) {
+                            Logger.e(TAG, e);
+                        }
+                    }
+                });
+
+                seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                        try {
+                            int total = videoView.getDuration();
+                            if (!fromUser || total <= 0) return;
+                            int target = (int)((long)total * progress / 1000);
+                            durationView.setText(formatMediaPlayerTime(target) + " / " + formatMediaPlayerTime(total));
+                        } catch (Exception e) {
+                            Logger.e(TAG, e);
+                        }
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar bar) {
+                        if (tag.timer != null) tag.timer.cancel();
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar bar) {
+                        try {
+                            int total = videoView.getDuration();
+                            if (total > 0) videoView.seekTo((int)((long)total * bar.getProgress() / 1000));
+                            if (!videoView.isPlaying()) videoView.start();
+                            updateVideoPlayPause(playPauseButton, playIcon, videoView);
+                        } catch (Exception e) {
+                            Logger.e(TAG, e);
+                        }
+                        tag.timer = scheduleVideoProgressTimer(tag, videoView, durationView, seekBar);
+                    }
+                });
+
+                final Context gestureContext = GalleryActivity.this;
+                final GestureDetector doubleTapDetector = new GestureDetector(gestureContext,
+                        new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown(MotionEvent e) {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onDoubleTap(MotionEvent e) {
+                        try {
+                            int total = videoView.getDuration();
+                            if (total <= 0) return true;
+                            boolean left = e.getX() < videoView.getWidth() / 2f;
+                            int delta = left ? -VIDEO_DOUBLE_TAP_SEEK_MS : VIDEO_DOUBLE_TAP_SEEK_MS;
+                            int target = Math.max(0, Math.min(total, videoView.getCurrentPosition() + delta));
+                            videoView.seekTo(target);
+                            showVideoSeekHint(seekHintView, delta, target, total);
+                            syncVideoSeekBar(seekBar, target, total);
+                            return true;
+                        } catch (Exception ex) {
+                            Logger.e(TAG, ex);
+                            return true;
+                        }
+                    }
+
+                    @Override
+                    public boolean onSingleTapConfirmed(MotionEvent e) {
+                        try {
+                            if (settings.internalPlayerControls()) {
+                                toggleVideoControls(videoContainer);
+                                return true;
+                            }
+                            if (!videoView.isPlaying()) {
+                                videoView.start();
+                            } else {
+                                videoView.pause();
+                            }
+                            updateVideoPlayPause(playPauseButton, playIcon, videoView);
+                        } catch (Exception ex) {
+                            Logger.e(TAG, ex);
+                        }
+                        return true;
+                    }
+                });
+                videoContainer.setOnTouchListener(new View.OnTouchListener() {
+                    @Override
+                    public boolean onTouch(View v, MotionEvent event) {
+                        return doubleTapDetector.onTouchEvent(event);
+                    }
+                });
+                videoView.setOnTouchListener(new View.OnTouchListener() {
+                    @Override
+                    public boolean onTouch(View v, MotionEvent event) {
+                        return doubleTapDetector.onTouchEvent(event);
+                    }
+                });
 
                 videoView.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                     @Override
@@ -1036,27 +1153,17 @@ public class GalleryActivity extends Activity implements View.OnClickListener, V
                         mp.setLooping(settings.loopMedia());
 
                         durationView.setText("00:00 / " + formatMediaPlayerTime(mp.getDuration()));
-
-                        tag.timer = new Timer();
-                        tag.timer.schedule(new TimerTask() {
-                            @Override
-                            public void run() {
-                                runOnUiThread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        try {
-                                            durationView.setText(formatMediaPlayerTime(mp.getCurrentPosition()) + " / " +
-                                                    formatMediaPlayerTime(mp.getDuration()));
-                                        } catch (Exception e) {
-                                            Logger.e(TAG, e);
-                                            tag.timer.cancel();
-                                        }
-                                    }
-                                });
-                            }
-                        }, 1000, 1000);
+                        seekBar.setProgress(0);
+                        tag.timer = scheduleVideoProgressTimer(tag, videoView, durationView, seekBar);
 
                         videoView.start();
+                        updateVideoPlayPause(playPauseButton, playIcon, videoView);
+                    }
+                });
+                videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+                    @Override
+                    public void onCompletion(MediaPlayer mp) {
+                        updateVideoPlayPause(playPauseButton, playIcon, videoView);
                     }
                 });
                 videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
@@ -1068,17 +1175,12 @@ public class GalleryActivity extends Activity implements View.OnClickListener, V
                         return true;
                     }
                 });
-                videoView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        if (!videoView.isPlaying()) {
-                            videoView.start();
-                        }
-                    }
-                });
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ECLAIR) {
                     CompatibilityImpl.setVideoViewZOrderOnTop(videoView);
+                }
+                if (settings.internalPlayerControls()) {
+                    setVideoControlsVisible(videoContainer, true);
                 }
                 videoView.setVideoPath(file.getAbsolutePath());
             }
@@ -1189,7 +1291,82 @@ public class GalleryActivity extends Activity implements View.OnClickListener, V
         });
     }
     
-    private String formatMediaPlayerTime(int milliseconds) {
+    private static final int VIDEO_DOUBLE_TAP_SEEK_MS = 10000;
+    private static final int VIDEO_CONTROLS_HIDE_DELAY_MS = 3000;
+
+    private Timer scheduleVideoProgressTimer(final GalleryItemViewTag tag, final VideoView videoView,
+                                             final TextView durationView, final SeekBar seekBar) {
+        Timer timer = new Timer();
+        timer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                final int position;
+                final int total;
+                try {
+                    position = videoView.getCurrentPosition();
+                    total = videoView.getDuration();
+                } catch (Exception e) {
+                    Logger.e(TAG, e);
+                    cancel();
+                    return;
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        durationView.setText(formatMediaPlayerTime(position) + " / " + formatMediaPlayerTime(total));
+                        syncVideoSeekBar(seekBar, position, total);
+                    }
+                });
+            }
+        }, 1000, 1000);
+        return timer;
+    }
+
+    private void syncVideoSeekBar(SeekBar seekBar, int position, int total) {
+        if (seekBar == null || total <= 0) return;
+        int progress = (int)((long)position * 1000 / total);
+        if (progress < 0) progress = 0;
+        if (progress > 1000) progress = 1000;
+        seekBar.setProgress(progress);
+    }
+
+    private void updateVideoPlayPause(Button button, ImageView playIcon, VideoView videoView) {
+        try {
+            boolean playing = videoView.isPlaying();
+            if (button != null) button.setText(playing ? "II" : "\u25B6");
+            if (playIcon != null) playIcon.setVisibility(playing ? View.GONE : View.VISIBLE);
+        } catch (Exception e) {
+            Logger.e(TAG, e);
+        }
+    }
+
+    private void showVideoSeekHint(final TextView hintView, int delta, int position, int total) {
+        if (hintView == null) return;
+        String arrow = delta > 0 ? "\u25B6\u25B6 +" : "\u25C0\u25C0 -";
+        String text = arrow + formatMediaPlayerTime(Math.abs(delta)) + "  " +
+                formatMediaPlayerTime(position) + " / " + formatMediaPlayerTime(total);
+        hintView.setText(text);
+        hintView.setVisibility(View.VISIBLE);
+        hintView.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                hintView.setVisibility(View.GONE);
+            }
+        }, 800);
+    }
+
+    private void toggleVideoControls(View videoContainer) {
+        View controls = videoContainer.findViewById(R.id.gallery_video_controls);
+        if (controls == null) return;
+        setVideoControlsVisible(videoContainer, controls.getVisibility() != View.VISIBLE);
+    }
+
+    private void setVideoControlsVisible(View videoContainer, boolean visible) {
+        View controls = videoContainer.findViewById(R.id.gallery_video_controls);
+        if (controls != null) controls.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+private String formatMediaPlayerTime(int milliseconds) {
         int seconds = milliseconds / 1000 % 60;
         int minutes = milliseconds / 60000;
         return String.format(Locale.US, "%02d:%02d", minutes, seconds);

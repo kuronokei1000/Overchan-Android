@@ -4,7 +4,7 @@
  */
 
 package nya.miku.wishmaster.lib.appcompat_v7_actionbartoogle;
-//package android.support.v7.app;
+//package androidx.appcompat.app;
 
 
 import android.content.Context;
@@ -17,14 +17,14 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
-//import android.support.v7.appcompat.R;
+//import androidx.appcompat.R;
 import nya.miku.wishmaster.ui.CompatibilityUtils;
 import nya.miku.wishmaster.ui.theme.ThemeUtils;
 
 /**
  * A drawable that can draw a "Drawer hamburger" menu or an Arrow and animate between them.
  */
-abstract class DrawerArrowDrawable extends Drawable {
+abstract public class DrawerArrowDrawable extends Drawable {
 
     private final Paint mPaint = new Paint();
 
@@ -54,7 +54,7 @@ abstract class DrawerArrowDrawable extends Drawable {
     /**
      * @param context used to get the configuration for the drawable from
      */
-    DrawerArrowDrawable(Context context) {
+    public DrawerArrowDrawable(Context context) {
         /*final TypedArray typedArray = context.getTheme()
                 .obtainStyledAttributes(null, R.styleable.DrawerArrowToggle,
                         R.attr.drawerArrowStyle,

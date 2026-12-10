@@ -392,6 +392,10 @@ public class ApplicationSettings {
     public boolean useInternalVideoPlayer() {
         return preferences.getBoolean(resources.getString(R.string.pref_key_gallery_videoplayer), true);
     }
+
+    public boolean internalPlayerControls() {
+        return preferences.getBoolean(resources.getString(R.string.pref_key_gallery_player_controls), true);
+    }
     
     public boolean useWebViewVideoPlayer() {
         return useInternalVideoPlayer() && preferences.getBoolean(resources.getString(R.string.pref_key_gallery_webview_videoplayer), false);

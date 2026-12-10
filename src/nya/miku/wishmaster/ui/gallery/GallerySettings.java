@@ -157,4 +157,8 @@ public class GallerySettings implements Parcelable {
     public boolean loopMedia() {
         return (flags & FLAG_LOOP_MEDIA) != 0;
     }
+
+    public boolean internalPlayerControls() {
+        return true;
+    }
 }

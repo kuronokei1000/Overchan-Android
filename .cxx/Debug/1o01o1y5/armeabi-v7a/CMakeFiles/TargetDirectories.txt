@@ -1,0 +1,5 @@
+/project/.cxx/Debug/1o01o1y5/armeabi-v7a/CMakeFiles/edit_cache.dir
+/project/.cxx/Debug/1o01o1y5/armeabi-v7a/CMakeFiles/rebuild_cache.dir
+/project/.cxx/Debug/1o01o1y5/armeabi-v7a/giflib/CMakeFiles/gif.dir
+/project/.cxx/Debug/1o01o1y5/armeabi-v7a/giflib/CMakeFiles/edit_cache.dir
+/project/.cxx/Debug/1o01o1y5/armeabi-v7a/giflib/CMakeFiles/rebuild_cache.dir

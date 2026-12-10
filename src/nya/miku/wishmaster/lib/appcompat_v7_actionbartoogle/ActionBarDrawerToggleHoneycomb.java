@@ -4,7 +4,7 @@
  */
 
 package nya.miku.wishmaster.lib.appcompat_v7_actionbartoogle;
-//package android.support.v7.app;
+//package androidx.appcompat.app;
 
 //import android.R;
 import android.annotation.TargetApi;

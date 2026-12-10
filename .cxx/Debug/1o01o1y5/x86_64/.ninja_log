@@ -1,0 +1,5 @@
+# ninja log v5
+2	81	1796907933429832709	giflib/CMakeFiles/gif.dir/giflib/gifalloc.c.o	ca9d669d61a4c874
+1	123	1796907933473834379	giflib/CMakeFiles/gif.dir/giflib/dgif_lib.c.o	a386189fa13e1c63
+0	182	1796907933529836505	giflib/CMakeFiles/gif.dir/gif.c.o	839451547cab2554
+182	226	1796907933573838175	/project/build/intermediates/cxx/Debug/1o01o1y5/obj/x86_64/libgif.so	b11c2f17b1d7d73c
