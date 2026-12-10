@@ -102,7 +102,7 @@ android {
     }
     productFlavors {
         unofficial {
-            applicationId 'unofficial.nya.miku.wishmaster'
+            applicationId 'ru.kuronokei.overchan.fork'
         }
     }
 
