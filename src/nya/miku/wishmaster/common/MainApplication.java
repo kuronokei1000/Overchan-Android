@@ -238,7 +238,7 @@ public class MainApplication extends Application {
         Wifi.register(this);
     }
     
-    private String getProcessName() {
+    private String readProcessName() {
         int myPid = android.os.Process.myPid();
         for (RunningAppProcessInfo process : ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getRunningAppProcesses()) {
             if (myPid == process.pid) return process.processName;
@@ -248,7 +248,7 @@ public class MainApplication extends Application {
     
     private boolean isGalleryProcess() {
         try {
-            return getProcessName().endsWith(":Gallery");
+            return readProcessName().endsWith(":Gallery");
         } catch (Exception e) {
             return false;
         }
