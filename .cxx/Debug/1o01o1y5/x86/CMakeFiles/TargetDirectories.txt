@@ -1,5 +1,0 @@
-/project/.cxx/Debug/1o01o1y5/x86/CMakeFiles/edit_cache.dir
-/project/.cxx/Debug/1o01o1y5/x86/CMakeFiles/rebuild_cache.dir
-/project/.cxx/Debug/1o01o1y5/x86/giflib/CMakeFiles/gif.dir
-/project/.cxx/Debug/1o01o1y5/x86/giflib/CMakeFiles/edit_cache.dir
-/project/.cxx/Debug/1o01o1y5/x86/giflib/CMakeFiles/rebuild_cache.dir

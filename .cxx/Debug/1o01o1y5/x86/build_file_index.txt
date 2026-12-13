@@ -1,2 +1,0 @@
-/project/jni/CMakeLists.txt
-/project/jni/giflib/CMakeLists.txt

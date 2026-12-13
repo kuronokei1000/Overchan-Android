@@ -45,8 +45,6 @@ import nya.miku.wishmaster.ui.tabs.TabModel;
 import nya.miku.wishmaster.ui.tabs.TabsState;
 import nya.miku.wishmaster.ui.tabs.TabsSwitcher;
 
-import org.acra.ACRA;
-import org.acra.annotation.ReportsCrashes;
 
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
@@ -65,14 +63,6 @@ import android.preference.PreferenceManager;
  *
  */
 
-@ReportsCrashes(
-        mailTo = ACRAConstants.ACRA_EMAIL,
-        mode = org.acra.ReportingInteractionMode.DIALOG,
-        resDialogText = R.string.crash_dialog_text,
-        resDialogIcon = android.R.drawable.ic_dialog_info,
-        resDialogTitle = R.string.crash_dialog_title,
-        resDialogCommentPrompt = R.string.crash_dialog_comment_prompt,
-        resDialogOkToast = R.string.crash_dialog_ok_toast )
 
 public class MainApplication extends Application {
     
@@ -265,7 +255,7 @@ public class MainApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
-        ACRA.init(this);
+        CrashHandler.install(this);
         if (isGalleryProcess()) return;
         initObjects();
         instance = this;

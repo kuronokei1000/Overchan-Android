@@ -15,3 +15,6 @@ local.properties
 .externalNativeBuild/*
 build/*
 *.iml
+
+# Native build cache is local to the build machine.
+.cxx/
